@@ -19,11 +19,37 @@ class ShortUrlsController < ApplicationController
     rescue ActiveRecord::RecordInvalid => e
       render json: { error: e.message }, status: :unprocessable_entity
     end
-  
-    private
-  
-    def build_short_url(short_url)
-      "#{request.base_url}/#{short_url.short_code}"
+
+    def decode
+        short_url_param = params[:short_url]
+
+        if short_url_param.blank?
+            return render json: { error: "short_url is required" }, status: :bad_request
+        end
+
+        code = extract_code(short_url_param)
+
+        id = Base62.decode(code)
+
+        short_url = ShortUrl.find_by(id:)
+
+        if short_url.nil?
+            return render json: { error: "short_url not found" }, status: :not_found
+        end
+
+        render json: { original_url: short_url.original_url }, status: :ok
+
+    rescue StandardError => e
+        render json: { error: e.message }, status: :internal_server_error
     end
-  end
-  
+
+    private
+
+    def extract_code(short_url_param)
+        short_url_param.split("/").last
+    end
+
+    def build_short_url(short_url)
+        "#{request.base_url}/#{short_url.short_code}"
+    end
+end
