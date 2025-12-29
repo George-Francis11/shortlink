@@ -1,0 +1,25 @@
+app = "shortlink-floral-meadow-3342"
+primary_region = "cdg"
+console_command = "/rails/bin/rails console"
+
+[build]
+
+[env]
+  DATABASE_URL = "sqlite3:///mnt/shortlink_data/production.sqlite3"
+  PORT = "8080"
+
+[[mounts]]
+  source = "shortlink_data"
+  destination = "/mnt/shortlink_data"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+[[vm]]
+  memory = "1gb"
+  cpu_kind = "shared"
+  cpus = 1

@@ -11,6 +11,12 @@ ShortLink is a simple URL shortening service implemented in Ruby on Rails. It al
 - **API-only application** returning JSON responses
 - **Idempotent encoding** - encoding the same URL multiple times returns the same short URL
 
+## Live Deployment
+
+The project is deployed and available at: **https://shortlink-floral-meadow-3342.fly.dev**
+
+You can test the API endpoints directly using the deployment URL.
+
 ## Installation
 
 ### Prerequisites
@@ -84,6 +90,12 @@ Encodes a long URL into a short URL.
 
 **Example:**
 ```bash
+# Using the live deployment
+curl -X POST https://shortlink-floral-meadow-3342.fly.dev/encode \
+  -H "Content-Type: application/json" \
+  -d '{"url": "https://codesubmit.io/library/react"}'
+
+# Or using localhost for local development
 curl -X POST http://localhost:3000/encode \
   -H "Content-Type: application/json" \
   -d '{"url": "https://codesubmit.io/library/react"}'
@@ -98,7 +110,7 @@ Decodes a short URL back to the original URL.
 **Request Body:**
 ```json
 {
-  "short_url": "http://localhost:3000/aB3cD"
+  "short_url": "https://shortlink-floral-meadow-3342.fly.dev/aB3cD"
 }
 ```
 
@@ -134,6 +146,12 @@ Decodes a short URL back to the original URL.
 
 **Example:**
 ```bash
+# Using the live deployment
+curl -X POST https://shortlink-floral-meadow-3342.fly.dev/decode \
+  -H "Content-Type: application/json" \
+  -d '{"short_url": "https://shortlink-floral-meadow-3342.fly.dev/aB3cD"}'
+
+# Or using localhost for local development
 curl -X POST http://localhost:3000/decode \
   -H "Content-Type: application/json" \
   -d '{"short_url": "http://localhost:3000/aB3cD"}'
