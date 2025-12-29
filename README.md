@@ -21,8 +21,9 @@ You can test the API endpoints directly using the deployment URL.
 
 ### Prerequisites
 
-- Ruby 3.0 or higher
+- Ruby 3.1 or higher (Rails 8.1.1 requirement)
 - Bundler gem
+- SQLite3
 
 ### Setup
 
@@ -68,9 +69,11 @@ Encodes a long URL into a short URL.
 **Success Response (200 OK):**
 ```json
 {
-  "short_url": "http://localhost:3000/aB3cD"
+  "short_url": "https://shortlink-floral-meadow-3342.fly.dev/aB3cD"
 }
 ```
+
+*Note: The actual short URL will use the deployment domain when using the live API, or localhost when running locally.*
 
 **Error Responses:**
 
@@ -391,20 +394,47 @@ bundle exec rspec
 
 ### Test Coverage
 
+The test suite includes **42 test examples** covering:
+
 - **Encode endpoint:**
   - Successfully encodes URLs
-  - Returns the same short URL for duplicate URLs
-  - Handles missing URL parameter
+  - Returns the same short URL for duplicate URLs (idempotency)
+  - Handles missing URL parameter (400 error)
+  - Handles empty string and whitespace-only URLs
+  - Handles different URL formats (http/https, query params, fragments)
+  - Produces different short URLs for different original URLs
+  - Validates short URL format includes base URL
 
 - **Decode endpoint:**
   - Successfully decodes short URLs
-  - Handles missing short_url parameter
+  - Handles missing short_url parameter (400 error)
+  - Handles empty string and whitespace-only short_urls
   - Returns 404 for unknown short URLs
+  - Handles short URLs with different base URLs
+  - Handles trailing slashes in short URLs
+  - Returns 500 error for invalid base62 characters
+  - Handles malformed short URLs gracefully
 
 - **Base62 service:**
   - Encodes and decodes numbers correctly
   - Produces non-trivial codes using offset
   - Is deterministic
+  - Applies offset correctly
+  - Handles offset boundary cases
+  - Handles large numbers
+  - Handles zero and edge cases
+  - Round-trip testing for various numbers
+
+- **Model validations:**
+  - Original URL presence validation
+  - Short code presence and uniqueness validation
+  - Database constraint enforcement
+
+- **Integration tests:**
+  - Full encode/decode flow with multiple URLs
+  - Idempotency across multiple requests
+  - Base62 offset verification
+  - Rapid sequential operations
 
 ## Project Structure
 
@@ -422,9 +452,12 @@ shortlink/
 ├── db/
 │   └── schema.rb                       # Database schema
 ├── spec/
+│   ├── models/
+│   │   └── short_url_spec.rb           # Model validation tests
 │   ├── requests/
 │   │   ├── encode_spec.rb              # Encode endpoint tests
-│   │   └── decode_spec.rb              # Decode endpoint tests
+│   │   ├── decode_spec.rb              # Decode endpoint tests
+│   │   └── integration_spec.rb         # Integration tests
 │   └── services/
 │       └── base62_spec.rb              # Base62 service tests
 └── README.md
